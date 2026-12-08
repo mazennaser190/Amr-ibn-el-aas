@@ -53,13 +53,44 @@ footer{background:var(--green);color:#EAF2EE;margin-top:30px}.footer-grid{displa
 @media(max-width:900px){.g3,.g4,.azkar{grid-template-columns:1fr 1fr}.gallery{grid-template-columns:1fr 1fr}.footer-grid{grid-template-columns:1fr}nav{display:none}.hero{ min-height:520px}.hero-inner{padding:22px}}
 @media(max-width:560px){.g2,.g3,.g4,.azkar,.gallery{grid-template-columns:1fr}}
 [dir="ltr"] body{font-family:'Inter','IBM Plex Sans Arabic',sans-serif}
+
+/* ---- phone menu (added) ---- */
+.topbar{position:relative}
+.top-actions{display:flex;align-items:center;gap:8px}
+.menu-btn{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--green);font-size:18px;line-height:1;cursor:pointer;align-items:center;justify-content:center}
+.menu-btn:focus-visible{outline:3px solid rgba(15,61,51,.35);outline-offset:2px}
+.mnav{display:none}
+@media(max-width:900px){
+ .menu-btn{display:flex}
+ .mnav.open{display:block;position:absolute;top:76px;left:12px;right:12px;z-index:80;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(15,61,51,.22);padding:8px;max-height:calc(100vh - 96px);overflow:auto}
+ .mnav button{display:block;width:100%;text-align:right;padding:13px 14px;border:0;background:transparent;border-radius:12px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+ .mnav button.active{background:var(--green);color:#fff}
+ [dir=ltr] .mnav button{text-align:left}
+}
+/* ---- hero legibility (added) ---- */
+.hero:before{background:linear-gradient(to top,rgba(6,26,21,.95) 0%,rgba(6,26,21,.6) 34%,rgba(6,26,21,.22) 62%,rgba(6,26,21,.06) 100%)}
+.hero-inner{position:relative;z-index:1}
+.hero-inner:before{content:"";position:absolute;inset:-18px -24px;z-index:-1;border-radius:36px;background:radial-gradient(ellipse at center,rgba(5,22,18,.88) 0%,rgba(5,22,18,.6) 58%,rgba(5,22,18,.08) 100%);filter:blur(22px)}
+.hero h1{text-shadow:0 3px 22px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.55)}
+.hero p{opacity:1;text-shadow:0 2px 14px rgba(0,0,0,.65);max-width:640px}
+.hero-stats div{background:rgba(8,30,25,.55);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media(max-width:900px){
+ .hero{min-height:0}
+ .hero-inner{padding:20px 18px 24px;max-width:none}
+ .hero h1{font-size:clamp(34px,9.5vw,44px);margin:10px 0 8px}
+ .hero p{font-size:16px;line-height:1.6}
+ .hero .btns{display:flex;flex-wrap:wrap;gap:10px}
+ .hero-stats{gap:10px;margin-top:18px}
+ .hero-stats div{padding:8px 12px}
+ .hero-stats b{font-size:17px}
+}
 </style>
 </head>
 <body>
 <header><div class="container topbar">
 <div class="logo"><div class="logo-mark">ع</div><div><b data-ar="جامع عمرو بن العاص" data-en="Amr ibn Al-As Mosque">جامع عمرو بن العاص</b><small data-ar="أول جامع في مصر • مصر القديمة" data-en="First Mosque in Egypt • Old Cairo">أول جامع في مصر • مصر القديمة</small></div></div>
 <nav id="nav"></nav>
-<button class="lang" onclick="toggleLang()" id="langBtn">English</button>
+<div class="top-actions"><button class="lang" onclick="toggleLang()" id="langBtn">English</button><button class="menu-btn" id="menuBtn" type="button" aria-label="القائمة / Menu" aria-controls="mnav" aria-expanded="false" onclick="toggleMenu()">☰</button></div><nav class="mnav" id="mnav" aria-label="القائمة / Menu"></nav>
 </div></header>
 
 <main class="container">
@@ -162,8 +193,11 @@ const IMGS=[
 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?q=80&w=1200&auto=format&fit=crop',
 ];
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));window.scrollTo({top:0,behavior:'smooth'});}
-function buildNav(){document.getElementById('nav').innerHTML=PAGES.map(p=>`<button data-id="${p.id}" onclick="go('${p.id}')" class="${p.id==='home'?'active':''}">${lang==='ar'?p.ar:p.en}</button>`).join('');document.getElementById('footerLinks').innerHTML=PAGES.map(p=>`<a href="#" onclick="go('${p.id}');return false">${lang==='ar'?p.ar:p.en}</a>`).join('');}
+function toggleMenu(force){const m=document.getElementById('mnav');const b=document.getElementById('menuBtn');if(!m||!b)return;const open=(typeof force==='boolean')?force:!m.classList.contains('open');m.classList.toggle('open',open);b.setAttribute('aria-expanded',open?'true':'false');b.textContent=open?'\u2715':'\u2630';}
+document.addEventListener('click',e=>{const m=document.getElementById('mnav');if(m&&m.classList.contains('open')&&!m.contains(e.target)&&!e.target.closest('#menuBtn'))toggleMenu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false);});
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));toggleMenu(false);window.scrollTo({top:0,behavior:'smooth'});}
+function buildNav(){document.getElementById('nav').innerHTML=PAGES.map(p=>`<button data-id="${p.id}" onclick="go('${p.id}')" class="${p.id==='home'?'active':''}">${lang==='ar'?p.ar:p.en}</button>`).join('');document.getElementById('footerLinks').innerHTML=PAGES.map(p=>`<a href="#" onclick="go('${p.id}');return false">${lang==='ar'?p.ar:p.en}</a>`).join('');;document.getElementById('mnav').innerHTML=PAGES.map(p=>`<button data-id="${p.id}" onclick="go('${p.id}')" class="${p.id==='home'?'active':''}">${lang==='ar'?p.ar:p.en}</button>`).join('');}
 function renderTimeline(){const pre=document.getElementById('previewTimeline');pre.innerHTML=TIMELINE.slice(0,3).map(t=>`<div class="card"><div class="card-body"><span class="year">${t.y}</span><h3>${lang==='ar'?t.t_ar:t.t_en}</h3><p>${lang==='ar'?t.d_ar:t.d_en}</p></div></div>`).join('');document.getElementById('fullTimeline').innerHTML=TIMELINE.map(t=>`<div class="t-item"><span class="year">${t.y}</span><h3>${lang==='ar'?t.t_ar:t.t_en}</h3><p>${lang==='ar'?t.d_ar:t.d_en}</p><details><summary>${lang==='ar'?'التفاصيل والمصدر':'Details & Source'}</summary><p style="color:var(--muted);font-size:14px">${lang==='ar'?'تفاصيل إضافية تُضاف بعد مراجعة المصادر الموثوقة. [مسودة للمراجعة]':'Additional details to be added after verifying reliable sources. [Draft for review]'}</p></details></div>`).join('');}
 function renderGallery(){const html=IMGS.map(u=>`<img src="${u}" onclick="openLB('${u}')" loading="lazy">`).join('');document.getElementById('homeGallery').innerHTML=html.slice(0,3000);document.getElementById('homeGallery').innerHTML=IMGS.slice(0,3).map(u=>`<img src="${u}" onclick="openLB('${u}')">`).join('');document.getElementById('exploreGallery').innerHTML=IMGS.map(u=>`<img src="${u}" onclick="openLB('${u}')">`).join('');}
 function openLB(u){document.getElementById('lbImg').src=u;document.getElementById('lightbox').classList.add('open');}
